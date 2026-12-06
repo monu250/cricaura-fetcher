@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const PROJECT_ID = "cricaura-bf4d4";
 // Firebase web API key: public by design (the same one is inside admin.html).
-const WEB_API_KEY = "AIzaSyCjlyUCy_EUDPrHp76hhVK_okW2BnqGctk";
+const WEB_API_KEY =;
 const CRICAPI_URL = "https://api.cricapi.com/v1/currentMatches";
 
 const clean = (s, max = 120) => String(s ?? "").trim().slice(0, max);
