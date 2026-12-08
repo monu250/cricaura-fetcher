@@ -143,7 +143,15 @@ async function main() {
   const apiRes = await fetch(CRICAPI_URL + "?apikey=" + encodeURIComponent(key) + "&offset=0");
   if (!apiRes.ok) fail("CricketData request failed: HTTP " + apiRes.status);
   const body = await apiRes.json();
-  if (body.status !== "success") fail("CricketData error: " + clean(body.reason || body.status, 200));
+  if (body.status !== "success") {
+    const reason = clean(body.reason || body.status, 200);
+    // Out of hits for today: not an error, just skip until tomorrow (or a bigger plan)
+    if (/hit|limit|quota/i.test(reason)) {
+      console.log("CricketData hit limit reached, skipping this run: " + reason);
+      return;
+    }
+    fail("CricketData error: " + reason);
+  }
 
   const info = body.info || {};
   console.log("CricketData hits: used " + (info.hitsUsed ?? "?") + ", today " + (info.hitsToday ?? "?") +
