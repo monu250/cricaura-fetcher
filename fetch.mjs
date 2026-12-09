@@ -1,12 +1,12 @@
 // Fetches current cricket matches from CricketData.org and writes them to
 // the "international" collection in Firestore. Runs on GitHub Actions.
-// Secrets (CRICAPI_KEY, FETCHER_EMAIL, FETCHER_PASSWORD) come from the environment.
+// Secrets (CRICAPI_KEY, FETCHER_EMAIL, FETCHER_PASSWORD, FIREBASE_WEB_API_KEY) come from the environment.
 import { fileURLToPath } from "node:url";
 
 const PROJECT_ID = "cricaura-bf4d4";
-// Firebase web API key: public by design (the same one is inside admin.html).
-const WEB_API_KEY ="AIzaSy...";
+// Firebase web API key comes from the repository secrets.
 const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY;
+const CRICAPI_URL = "https://api.cricapi.com/v1/currentMatches";
 
 const clean = (s, max = 120) => String(s ?? "").trim().slice(0, max);
 const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -135,8 +135,8 @@ async function main() {
   const key = process.env.CRICAPI_KEY;
   const email = process.env.FETCHER_EMAIL;
   const password = process.env.FETCHER_PASSWORD;
-  if (!key || !email || !password) {
-    fail("Missing secrets. Check CRICAPI_KEY, FETCHER_EMAIL and FETCHER_PASSWORD in the repository secrets.");
+  if (!key || !email || !password || !WEB_API_KEY) {
+    fail("Missing secrets. Check CRICAPI_KEY, FETCHER_EMAIL, FETCHER_PASSWORD and FIREBASE_WEB_API_KEY in the repository secrets.");
   }
 
   // 1) Get matches from the cricket API (one request = one hit)
@@ -170,7 +170,7 @@ async function main() {
 
   // 2) Sign in as the fetcher user
   const authRes = await fetch(
-    "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + WEB_API_KEY,
+    "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(WEB_API_KEY),
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
